@@ -18,9 +18,8 @@ docker run --rm -p 8080:80 vibe-client:latest
 
 ## Netlify
 - Connect your repository to Netlify
-- Set base directory to `client` (or set build command `pnpm build` and publish `client/dist`)
+- Set base directory to `client` (or set build command `pnpm install --frozen-lockfile && pnpm build` and publish `client/dist`)
 - Netlify will use netlify.toml -> publish `dist` and redirect SPA routes to index.html
-- Ensure the build command installs dependencies first (for example: `pnpm install --frozen-lockfile && pnpm build`) so Vite is available during CI.
 
 ## Vercel
 - Deploy the `client` folder (set project root to client) or use vercel.json
@@ -116,7 +115,7 @@ Important notes per platform
 
 - Netlify / Vercel
   - Set VITE_* variables in the project's Environment Variables settings (these are used at build time).
-  - Netlify: set base directory to `client`, build command `pnpm build`, publish `dist`.
+  - Netlify: set base directory to `client`, build command `pnpm install --frozen-lockfile && pnpm build`, publish `dist`.
   - Vercel: set project root to `client` or use vercel.json; set env vars in Project Settings.
 
 - Serving at a subpath
