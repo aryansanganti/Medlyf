@@ -63,7 +63,6 @@ export const Layout = ({
             </nav>
 
             <div className="flex items-center gap-4">
-              {authenticated && (
                 <>
                   <Link
                     to="/settings"
@@ -80,7 +79,6 @@ export const Layout = ({
                     <span className="hidden sm:inline">Logout</span>
                   </button>
                 </>
-              )}
 
               {/* Mobile Menu Button */}
               <button
