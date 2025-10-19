@@ -36,7 +36,7 @@ export const Layout = ({
             <Link to="/" className="flex items-center gap-1 group">
                 <div className="flex items-center">
                 <img 
-                  src="client/public/logo2.png" 
+                  src="public/logo2.png" 
                   alt="MedLyf Logo" 
                   className="w-15.1 h-12 object-contain"
                 />
