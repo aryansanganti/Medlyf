@@ -31,16 +31,20 @@ export const Layout = ({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-5 px-1 py-4">
           <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center group-hover:shadow-lg transition-shadow">
-                {/* <span className="text-white font-bold text-lg">AI</span> */}
-              </div>
+            <Link to="/" className="flex items-center gap-1 group">
+                <div className="flex items-center">
+                <img 
+                  src="client/public/logo1.png" 
+                  alt="MedLyf Logo" 
+                  className="w-15 h-11 object-contain"
+                />
+                </div>
               <span className="font-bold text-lg hidden sm:inline">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-                  MedLyf
-                </span>
+                {/* <span className="font-Poppins font-semibold text-4xl text-[#5167b3] tracking-wide">
+                  medlyf
+                </span> */}
                 {/* <span className="text-foreground">Care</span> */}
               </span>
             </Link>
