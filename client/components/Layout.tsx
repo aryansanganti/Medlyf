@@ -22,10 +22,10 @@ export const Layout = ({
 
   const navItems = authenticated
     ? [
-        { label: "Dashboard", path: "/dashboard" },
-        { label: "Reports", path: "/reports" },
-        { label: "Settings", path: "/settings" },
-      ]
+      { label: "Dashboard", path: "/dashboard" },
+      { label: "Reports", path: "/reports" },
+      { label: "Settings", path: "/settings" },
+    ]
     : [];
 
   return (
@@ -34,13 +34,13 @@ export const Layout = ({
         <div className="container mx-auto px-1 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-1 group">
-                <div className="flex items-center">
-                <img 
-                  src="logo2.png" 
-                  alt="MedLyf Logo" 
+              <div className="flex items-center">
+                <img
+                  src={`${import.meta.env.BASE_URL}logo2.png`}
+                  alt="MedLyf Logo"
                   className="w-15.1 h-12 object-contain"
                 />
-                </div>
+              </div>
               <span className="font-bold text-lg hidden sm:inline">
                 {/* <span className="font-Poppins font-semibold text-4xl text-[#5167b3] tracking-wide">
                   medlyf
@@ -63,22 +63,22 @@ export const Layout = ({
             </nav>
 
             <div className="flex items-center gap-4">
-                <>
-                  <Link
-                    to="/settings"
-                    className="p-2 rounded-lg hover:bg-muted transition-colors md:flex hidden items-center justify-center"
-                    title="Settings"
-                  >
-                    <Settings className="w-5 h-5" />
-                  </Link>
-                  <button
-                    onClick={onLogout}
-                    className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-muted"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    <span className="hidden sm:inline">Logout</span>
-                  </button>
-                </>
+              <>
+                <Link
+                  to="/settings"
+                  className="p-2 rounded-lg hover:bg-muted transition-colors md:flex hidden items-center justify-center"
+                  title="Settings"
+                >
+                  <Settings className="w-5 h-5" />
+                </Link>
+                <button
+                  onClick={onLogout}
+                  className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-2 rounded-lg hover:bg-muted"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
+              </>
 
               {/* Mobile Menu Button */}
               <button
@@ -97,11 +97,10 @@ export const Layout = ({
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`block px-4 py-2 rounded-lg transition-colors ${
-                    location.pathname === item.path
+                  className={`block px-4 py-2 rounded-lg transition-colors ${location.pathname === item.path
                       ? "bg-primary text-primary-foreground"
                       : "text-foreground hover:bg-muted"
-                  }`}
+                    }`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.label}
