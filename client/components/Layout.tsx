@@ -31,7 +31,7 @@ export const Layout = ({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-        <div className="container mx-5 px-1 py-4">
+        <div className="container mx-auto px-1 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-1 group">
                 <div className="flex items-center">
