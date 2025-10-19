@@ -29,7 +29,9 @@ const Agent = ({
       {Icon}
     </div>
     <h3 className="font-semibold text-lg mb-2">{title}</h3>
-    <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
+    <p className="text-muted-foreground text-sm leading-relaxed">
+      {description}
+    </p>
   </div>
 );
 
@@ -76,14 +78,15 @@ export default function Index() {
                 </span>
               </div>
               <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-                <span className="text-gradient">Intelligent ICU</span>
+                <span className="text-gradient">Medlyf</span>
                 <br />
-                <span className="text-gradient">Management System</span>
+                <span className="text-foreground">Intelligent Healthcare System</span>
               </h1>
               <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
-                Adaptive multi-agent AI system for predicting and managing ICU and
-                oxygen demand across Tier-2 and Tier-3 hospitals. Real-time
-                forecasting, resource optimization, and intelligent coordination.
+                Adaptive multi-agent AI system for predicting and managing ICU
+                and oxygen demand across Tier-2 and Tier-3 hospitals. Real-time
+                forecasting, resource optimization, and intelligent
+                coordination.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
@@ -136,8 +139,8 @@ export default function Index() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold mb-4">Six Coordinated Agents</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Our autonomous agents work together seamlessly through a central orchestrator
-              to manage every aspect of ICU operations
+              Our autonomous agents work together seamlessly through a central
+              orchestrator to manage every aspect of ICU operations
             </p>
           </div>
 
@@ -223,8 +226,12 @@ export default function Index() {
                       key={i}
                       className="flex justify-between items-center p-3 bg-white/50 dark:bg-white/5 rounded-lg border border-border"
                     >
-                      <span className="text-sm text-muted-foreground">{stat.label}</span>
-                      <span className="font-bold text-primary">{stat.value}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {stat.label}
+                      </span>
+                      <span className="font-bold text-primary">
+                        {stat.value}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -240,7 +247,8 @@ export default function Index() {
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Seamless Integrations</h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Connects with major health management systems and logistics partners
+              Connects with major health management systems and logistics
+              partners
             </p>
           </div>
 
@@ -273,7 +281,8 @@ export default function Index() {
               Ready to Transform Your Hospital Operations?
             </h2>
             <p className="text-lg text-muted-foreground mb-8">
-              Join 50+ hospitals already using ICUCare AI to save lives and optimize resources.
+              Join 50+ hospitals already using Medlyf to save lives and
+              optimize resources.
             </p>
 
             {isAuthenticated ? (

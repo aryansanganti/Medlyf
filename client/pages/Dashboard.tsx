@@ -36,14 +36,12 @@ interface DashboardAlert {
   language: "en" | "hi" | "es" | "local";
 }
 
-const DashboardCard = ({
-  metric,
-}: {
-  metric: DashboardMetric;
-}) => (
+const DashboardCard = ({ metric }: { metric: DashboardMetric }) => (
   <div className="stat-card hover:border-primary/50 transition-all">
     <div className="flex items-center justify-between mb-4">
-      <h3 className="text-sm font-medium text-muted-foreground">{metric.label}</h3>
+      <h3 className="text-sm font-medium text-muted-foreground">
+        {metric.label}
+      </h3>
       <div
         className={`p-2 rounded-lg ${
           metric.status === "success"
@@ -62,7 +60,9 @@ const DashboardCard = ({
     <div className="mb-4">
       <div className="text-3xl font-bold mb-1">
         {metric.value}
-        <span className="text-sm text-muted-foreground ml-2">{metric.unit}</span>
+        <span className="text-sm text-muted-foreground ml-2">
+          {metric.unit}
+        </span>
       </div>
       <div
         className={`text-sm font-medium flex items-center gap-1 ${
@@ -114,7 +114,9 @@ const AlertItem = ({ alert }: { alert: DashboardAlert }) => (
       <div className="flex-1">
         <div className="flex items-center justify-between mb-1">
           <h4 className="font-semibold text-sm">{alert.hospital}</h4>
-          <span className="text-xs text-muted-foreground">{alert.timestamp}</span>
+          <span className="text-xs text-muted-foreground">
+            {alert.timestamp}
+          </span>
         </div>
         <p className="text-sm text-muted-foreground">{alert.message}</p>
         {alert.language !== "en" && (
@@ -202,7 +204,7 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [language, setLanguage] = useState<"en" | "hi" | "es" | "local">("en");
   const [refreshTime, setRefreshTime] = useState<string>(
-    new Date().toLocaleTimeString()
+    new Date().toLocaleTimeString(),
   );
 
   useEffect(() => {
@@ -355,13 +357,14 @@ export default function Dashboard() {
     <Layout authenticated={true} onLogout={logout}>
       <div className="min-h-screen bg-background">
         {/* Dashboard Header */}
-        <div className="border-b border-border bg-card/50 sticky top-[73px] z-40">
+        <div className="border-b border-border bg-card/50">
           <div className="container mx-auto px-4 py-6">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold">Dashboard</h1>
                 <p className="text-muted-foreground mt-1">
-                  Welcome back, {user?.name}! Here's your hospital's performance overview.
+                  Welcome back, {user?.name}! Here's your hospital's performance
+                  overview.
                 </p>
               </div>
 
@@ -373,7 +376,7 @@ export default function Dashboard() {
                         ? "hi"
                         : language === "hi"
                           ? "es"
-                          : "en"
+                          : "en",
                     )
                   }
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted transition-colors text-sm font-medium"
@@ -456,7 +459,9 @@ export default function Dashboard() {
 
           {/* Predictions Section */}
           <div className="mt-8 rounded-xl border border-border p-6 bg-card">
-            <h2 className="text-xl font-bold mb-4">AI Predictions (Next 7 Days)</h2>
+            <h2 className="text-xl font-bold mb-4">
+              AI Predictions (Next 7 Days)
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[
@@ -472,7 +477,12 @@ export default function Dashboard() {
                   oxygen: "2580",
                   confidence: "88%",
                 },
-                { day: "Day 4", icuBeds: "850", oxygen: "2380", confidence: "85%" },
+                {
+                  day: "Day 4",
+                  icuBeds: "850",
+                  oxygen: "2380",
+                  confidence: "85%",
+                },
                 {
                   day: "Day 7",
                   icuBeds: "780",
@@ -509,7 +519,9 @@ export default function Dashboard() {
 
           {/* Recommendations */}
           <div className="mt-8 rounded-xl border border-border p-6 bg-gradient-to-r from-primary/10 to-secondary/10">
-            <h2 className="text-xl font-bold mb-4">Actionable Recommendations</h2>
+            <h2 className="text-xl font-bold mb-4">
+              Actionable Recommendations
+            </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
@@ -529,7 +541,10 @@ export default function Dashboard() {
                   action: "Review surge procedures",
                 },
               ].map((rec, i) => (
-                <div key={i} className="bg-white/50 dark:bg-white/5 p-4 rounded-lg">
+                <div
+                  key={i}
+                  className="bg-white/50 dark:bg-white/5 p-4 rounded-lg"
+                >
                   <h3 className="font-semibold text-sm mb-2">{rec.title}</h3>
                   <p className="text-xs text-muted-foreground mb-3">
                     {rec.description}

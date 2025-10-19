@@ -43,11 +43,11 @@ export default function Login() {
           {/* Header */}
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center">
-                <span className="text-white font-bold text-2xl">AI</span>
+              <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center overflow-hidden">
+                <img src="https://cdn.builder.io/api/v1/image/assets%2Fe2392f0eb6f044e483f64228fe646a1b%2Ff3c5aa1ed8f348b897409d19eb999bce?format=webp&width=800" alt="Medlyf Logo" className="w-full h-full object-contain" />
               </div>
             </div>
-            <h1 className="text-3xl font-bold mb-2">ICUCare AI</h1>
+            <h1 className="text-3xl font-bold mb-2">Medlyf</h1>
             <p className="text-muted-foreground">
               Sign in to your hospital dashboard
             </p>
@@ -65,7 +65,10 @@ export default function Login() {
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Email */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-2">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium mb-2"
+                >
                   Email Address
                 </label>
                 <input
@@ -81,7 +84,10 @@ export default function Login() {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="block text-sm font-medium mb-2">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium mb-2"
+                >
                   Password
                 </label>
                 <div className="relative">
@@ -115,7 +121,10 @@ export default function Login() {
                   id="remember"
                   className="w-4 h-4 rounded border-input"
                 />
-                <label htmlFor="remember" className="ml-2 text-sm text-muted-foreground">
+                <label
+                  htmlFor="remember"
+                  className="ml-2 text-sm text-muted-foreground"
+                >
                   Remember me
                 </label>
               </div>
@@ -133,13 +142,17 @@ export default function Login() {
 
             {/* Demo Credentials */}
             <div className="mt-6 pt-6 border-t border-border">
-              <p className="text-xs text-muted-foreground mb-3">Demo Credentials:</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Demo Credentials:
+              </p>
               <div className="space-y-1 text-xs bg-muted/30 rounded-lg p-3">
                 <p>
-                  <span className="text-muted-foreground">Email:</span> demo@hospital.com
+                  <span className="text-muted-foreground">Email:</span>{" "}
+                  demo@hospital.com
                 </p>
                 <p>
-                  <span className="text-muted-foreground">Password:</span> demo123
+                  <span className="text-muted-foreground">Password:</span>{" "}
+                  demo123
                 </p>
               </div>
             </div>

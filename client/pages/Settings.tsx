@@ -21,9 +21,9 @@ export default function Settings() {
           </div>
           <h1 className="text-3xl font-bold mb-2">Settings</h1>
           <p className="text-muted-foreground mb-8">
-            Configure your hospital's preferences, API integrations, notification settings, 
-            user management, and security policies. You can also manage multilingual preferences 
-            and alert thresholds.
+            Configure your hospital's preferences, API integrations,
+            notification settings, user management, and security policies. You
+            can also manage multilingual preferences and alert thresholds.
           </p>
           <button
             onClick={() => navigate("/dashboard")}

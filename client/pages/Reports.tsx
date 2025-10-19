@@ -21,9 +21,9 @@ export default function Reports() {
           </div>
           <h1 className="text-3xl font-bold mb-2">Reports</h1>
           <p className="text-muted-foreground mb-8">
-            Generate and view comprehensive reports on ICU performance, resource utilization, 
-            and forecasting accuracy. This feature will help you analyze trends and make 
-            data-driven decisions.
+            Generate and view comprehensive reports on ICU performance, resource
+            utilization, and forecasting accuracy. This feature will help you
+            analyze trends and make data-driven decisions.
           </p>
           <button
             onClick={() => navigate("/dashboard")}

@@ -35,13 +35,13 @@ export const Layout = ({
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2 group">
               <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center group-hover:shadow-lg transition-shadow">
-                <span className="text-white font-bold text-lg">AI</span>
+                {/* <span className="text-white font-bold text-lg">AI</span> */}
               </div>
               <span className="font-bold text-lg hidden sm:inline">
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-                  ICU
+                  MedLyf
                 </span>
-                <span className="text-foreground">Care</span>
+                {/* <span className="text-foreground">Care</span> */}
               </span>
             </Link>
 
