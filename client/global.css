@@ -7,7 +7,7 @@
 
 @layer base {
   /**
-   * Tailwind CSS theme - Healthcare AI Dashboard
+   * Tailwind CSS theme - Based on #4e61b5 logo color
    * tailwind.config.ts expects the following color variables to be expressed as HSL values.
    * A different format will require also updating the theme in tailwind.config.ts.
   */
@@ -21,40 +21,40 @@
     --popover: 0 0% 100%;
     --popover-foreground: 225 25% 13%;
 
-    --primary: 213 97% 42%;
+    --primary: 230 37% 51%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 177 77% 45%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 235 45% 65%;
+    --secondary-foreground: 225 25% 13%;
 
     --muted: 220 13% 91%;
     --muted-foreground: 215 16% 47%;
 
-    --accent: 39 89% 49%;
-    --accent-foreground: 0 0% 0%;
+    --accent: 225 50% 75%;
+    --accent-foreground: 225 25% 13%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 213 97% 42%;
+    --ring: 230 37% 51%;
 
     --success: 142 71% 45%;
     --warning: 39 89% 49%;
     --error: 0 84.2% 60.2%;
-    --info: 213 97% 42%;
+    --info: 230 37% 51%;
 
     --radius: 0.5rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 225 25% 13%;
-    --sidebar-primary: 213 97% 42%;
+    --sidebar-primary: 230 37% 51%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 177 77% 45%;
-    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-accent: 235 45% 65%;
+    --sidebar-accent-foreground: 225 25% 13%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 213 97% 42%;
+    --sidebar-ring: 230 37% 51%;
   }
 
   .dark {
@@ -67,38 +67,38 @@
     --popover: 225 25% 13%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 213 97% 52%;
+    --primary: 230 37% 61%;
     --primary-foreground: 225 25% 13%;
 
-    --secondary: 177 77% 55%;
+    --secondary: 235 45% 75%;
     --secondary-foreground: 225 25% 13%;
 
     --muted: 225 15% 25%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 39 89% 49%;
-    --accent-foreground: 0 0% 0%;
+    --accent: 225 50% 85%;
+    --accent-foreground: 225 25% 13%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 225 15% 25%;
     --input: 225 15% 25%;
-    --ring: 213 97% 52%;
+    --ring: 230 37% 61%;
 
     --success: 142 71% 55%;
     --warning: 39 89% 49%;
     --error: 0 62.8% 30.6%;
-    --info: 213 97% 52%;
+    --info: 230 37% 61%;
 
     --sidebar-background: 225 25% 8%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 213 97% 52%;
+    --sidebar-primary: 230 37% 61%;
     --sidebar-primary-foreground: 225 25% 13%;
-    --sidebar-accent: 177 77% 55%;
+    --sidebar-accent: 235 45% 75%;
     --sidebar-accent-foreground: 225 25% 13%;
     --sidebar-border: 225 15% 25%;
-    --sidebar-ring: 213 97% 52%;
+    --sidebar-ring: 230 37% 61%;
   }
 }
 
