@@ -118,15 +118,33 @@ export default function Index() {
 
             <div className="relative hidden lg:block">
               <div className="rounded-2xl border border-border overflow-hidden bg-gradient-to-br from-primary/10 to-secondary/10 p-8">
-                <div className="space-y-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      className="h-16 rounded-lg bg-white/50 dark:bg-white/5 border border-primary/20 animate-pulse"
-                      style={{ animationDelay: `${i * 100}ms` }}
-                    ></div>
-                  ))}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="space-y-3">
+                <div className="h-3 bg-primary/30 rounded-full"></div>
+                <div className="h-3 bg-secondary/25 rounded-full w-4/5"></div>
+                <div className="h-3 bg-accent/20 rounded-full w-3/5"></div>
                 </div>
+                <div className="flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-success/30 to-primary/30 flex items-center justify-center">
+                  <Brain className="w-8 h-8 text-primary" />
+                </div>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between items-center p-2 bg-white/30 dark:bg-white/10 rounded-lg">
+                <span className="text-xs text-muted-foreground">ICU Capacity</span>
+                <span className="text-sm font-bold text-success">78%</span>
+                </div>
+                <div className="flex justify-between items-center p-2 bg-white/30 dark:bg-white/10 rounded-lg">
+                <span className="text-xs text-muted-foreground">Oxygen Supply</span>
+                <span className="text-sm font-bold text-warning">92%</span>
+                </div>
+                <div className="flex justify-between items-center p-2 bg-white/30 dark:bg-white/10 rounded-lg">
+                <span className="text-xs text-muted-foreground">Predictions Active</span>
+                <span className="text-sm font-bold text-primary">24/7</span>
+                </div>
+              </div>
               </div>
             </div>
           </div>
