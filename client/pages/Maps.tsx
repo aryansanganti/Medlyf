@@ -1,77 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Map, { Source, Layer, Marker, Popup, NavigationControl, FullscreenControl, ScaleControl } from 'react-map-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Activity, Wind, MapPin, AlertTriangle } from 'lucide-react';
+import { Activity, Wind, MapPin, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 
-// Mock Data for Mumbai Hospitals
-const HOSPITALS = [
-    {
-        id: 1,
-        name: "King Edward Memorial Hospital",
-        latitude: 18.9894,
-        longitude: 72.8317,
-        icuOccupancy: 85,
-        oxygenSupply: "Critical",
-        status: "critical"
-    },
-    {
-        id: 2,
-        name: "Tata Memorial Hospital",
-        latitude: 19.0060,
-        longitude: 72.8777,
-        icuOccupancy: 45,
-        oxygenSupply: "Stable",
-        status: "stable"
-    },
-    {
-        id: 3,
-        name: "JJ Hospital",
-        latitude: 18.9510,
-        longitude: 72.8314,
-        icuOccupancy: 92,
-        oxygenSupply: "Low",
-        status: "warning"
-    },
-    {
-        id: 4,
-        name: "Hinduja Hospital",
-        latitude: 19.0569,
-        longitude: 72.8333,
-        icuOccupancy: 30,
-        oxygenSupply: "Good",
-        status: "good"
-    },
-    {
-        id: 5,
-        name: "Sion Hospital",
-        latitude: 19.0433,
-        longitude: 72.8636,
-        icuOccupancy: 78,
-        oxygenSupply: "Stable",
-        status: "stable"
-    },
-    {
-        id: 6,
-        name: "Breach Candy Hospital",
-        latitude: 18.9715,
-        longitude: 72.8123,
-        icuOccupancy: 55,
-        oxygenSupply: "Good",
-        status: "good"
-    },
-    {
-        id: 7,
-        name: "Lilavati Hospital",
-        latitude: 19.0544,
-        longitude: 72.8311,
-        icuOccupancy: 67,
-        oxygenSupply: "Stable",
-        status: "stable"
-    }
-];
 
 // Heatmap Layer Configuration (pure JS object, no type annotation)
 const heatmapLayer = {
@@ -137,24 +71,49 @@ const heatmapLayer = {
 
 const Maps = () => {
     const [popupInfo, setPopupInfo] = useState(null);
+    const [hospitals, setHospitals] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [lastUpdated, setLastUpdated] = useState(new Date());
     const [viewState, setViewState] = useState({
         longitude: 72.8777,
         latitude: 19.0760,
         zoom: 11
     });
 
+    const fetchHospitals = async () => {
+        setIsLoading(true);
+        try {
+            const response = await fetch('http://localhost:5001/api/hospitals');
+            const data = await response.json();
+            setHospitals(data);
+            setLastUpdated(new Date());
+        } catch (error) {
+            console.error('Error fetching hospitals:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchHospitals();
+
+        const intervalId = setInterval(fetchHospitals, 30000); // Poll every 30 seconds
+
+        return () => clearInterval(intervalId);
+    }, []);
+
     const token = import.meta.env.VITE_MAPBOX_TOKEN;
 
     const heatmapData = useMemo(() => {
         return {
             type: 'FeatureCollection',
-            features: HOSPITALS.map((h) => ({
+            features: hospitals.map((h) => ({
                 type: 'Feature',
                 properties: { mag: h.icuOccupancy },
                 geometry: { type: 'Point', coordinates: [h.longitude, h.latitude] }
             }))
         };
-    }, []);
+    }, [hospitals]);
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -231,9 +190,9 @@ const Maps = () => {
                         <Layer {...heatmapLayer} />
                     </Source>
 
-                    {HOSPITALS.map((hospital) => (
+                    {hospitals.map((hospital) => (
                         <Marker
-                            key={hospital.id}
+                            key={hospital._id || hospital.id}
                             longitude={hospital.longitude}
                             latitude={hospital.latitude}
                             anchor="bottom"
@@ -286,9 +245,19 @@ const Maps = () => {
                 <div className="absolute top-2 left-2 right-2 md:top-4 md:left-4 md:right-auto z-10 w-auto md:w-80">
                     <Card className="bg-background/95 backdrop-blur shadow-xl border-border/50">
                         <CardHeader className="pb-3 md:pb-6">
-                            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                                <Activity className="w-4 h-4 md:w-5 md:h-5 text-primary" />
-                                Mumbai Overview
+                            <CardTitle className="flex items-center justify-between gap-2 text-base md:text-lg w-full">
+                                <div className="flex items-center gap-2">
+                                    <Activity className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                                    Mumbai Overview
+                                </div>
+                                <button
+                                    onClick={fetchHospitals}
+                                    disabled={isLoading}
+                                    className="p-1 hover:bg-muted rounded-full transition-colors"
+                                    title="Refresh Data"
+                                >
+                                    <RefreshCw className={`w-4 h-4 text-muted-foreground ${isLoading ? 'animate-spin' : ''}`} />
+                                </button>
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 md:space-y-4 pt-0">
