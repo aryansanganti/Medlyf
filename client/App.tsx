@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
+import Maps from "./pages/Maps";
 import NotFound from "./pages/NotFound";
 
 export const App = () => (
@@ -14,6 +15,7 @@ export const App = () => (
     <Route path="/dashboard" element={<Dashboard />} />
     <Route path="/reports" element={<Reports />} />
     <Route path="/settings" element={<Settings />} />
+    <Route path="/maps" element={<Maps/>} />
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
