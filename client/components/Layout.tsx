@@ -149,7 +149,7 @@ export const Layout = ({
             </div>
           </div>
           <div className="border-t border-border pt-8 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground">
-            <p>&copy; 2024 ICUCare AI. All rights reserved.</p>
+            <p>&copy; 2025 ICUCare AI. All rights reserved.</p>
             <p>Serving Tier-2 and Tier-3 Hospitals Across India</p>
           </div>
         </div>

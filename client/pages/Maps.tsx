@@ -215,7 +215,7 @@ const Maps = () => {
 
     return (
         <Layout authenticated={true}>
-            <div className="relative w-full h-screen">
+            <div className="relative w-full h-[calc(100vh-80px)] md:h-screen">
                 <Map
                     {...viewState}
                     onMove={(evt) => setViewState(evt.viewState)}
@@ -225,7 +225,7 @@ const Maps = () => {
                 >
                     <NavigationControl position="bottom-right" />
                     <FullscreenControl position="bottom-right" />
-                    <ScaleControl />
+                    <ScaleControl position="bottom-left" />
 
                     <Source type="geojson" data={heatmapData}>
                         <Layer {...heatmapLayer} />
@@ -243,7 +243,7 @@ const Maps = () => {
                             }}
                         >
                             <MapPin
-                                className={`w-8 h-8 ${getStatusColor(hospital.status)} cursor-pointer hover:scale-110 transition-transform drop-shadow-lg`}
+                                className={`w-6 h-6 md:w-8 md:h-8 ${getStatusColor(hospital.status)} cursor-pointer hover:scale-110 transition-transform drop-shadow-lg`}
                                 fill="currentColor"
                             />
                         </Marker>
@@ -283,43 +283,43 @@ const Maps = () => {
                     )}
                 </Map>
 
-                <div className="absolute top-4 left-4 z-10 w-80">
+                <div className="absolute top-2 left-2 right-2 md:top-4 md:left-4 md:right-auto z-10 w-auto md:w-80">
                     <Card className="bg-background/95 backdrop-blur shadow-xl border-border/50">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Activity className="w-5 h-5 text-primary" />
+                        <CardHeader className="pb-3 md:pb-6">
+                            <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+                                <Activity className="w-4 h-4 md:w-5 md:h-5 text-primary" />
                                 Mumbai Overview
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-muted/50 p-3 rounded-lg">
-                                    <p className="text-xs text-muted-foreground mb-1">Avg ICU Occupancy</p>
-                                    <p className="text-2xl font-bold text-orange-500">66%</p>
+                        <CardContent className="space-y-3 md:space-y-4 pt-0">
+                            <div className="grid grid-cols-2 gap-2 md:gap-4">
+                                <div className="bg-muted/50 p-2 md:p-3 rounded-lg">
+                                    <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Avg ICU Occupancy</p>
+                                    <p className="text-lg md:text-2xl font-bold text-orange-500">66%</p>
                                 </div>
-                                <div className="bg-muted/50 p-3 rounded-lg">
-                                    <p className="text-xs text-muted-foreground mb-1">Critical Hospitals</p>
-                                    <p className="text-2xl font-bold text-red-500">1</p>
+                                <div className="bg-muted/50 p-2 md:p-3 rounded-lg">
+                                    <p className="text-[10px] md:text-xs text-muted-foreground mb-1">Critical Hospitals</p>
+                                    <p className="text-lg md:text-2xl font-bold text-red-500">1</p>
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <h4 className="text-sm font-semibold flex items-center gap-2">
-                                    <Wind className="w-4 h-4" /> Oxygen Supply Status
+                                <h4 className="text-xs md:text-sm font-semibold flex items-center gap-2">
+                                    <Wind className="w-3 h-3 md:w-4 md:h-4" /> Oxygen Supply Status
                                 </h4>
-                                <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center justify-between text-xs md:text-sm">
                                     <span>Stable</span>
-                                    <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                    <div className="w-24 md:w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div className="h-full w-[70%] bg-green-500" />
                                     </div>
-                                    <span className="text-xs text-muted-foreground">70%</span>
+                                    <span className="text-[10px] md:text-xs text-muted-foreground">70%</span>
                                 </div>
-                                <div className="flex items-center justify-between text-sm">
+                                <div className="flex items-center justify-between text-xs md:text-sm">
                                     <span>Critical</span>
-                                    <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                    <div className="w-24 md:w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div className="h-full w-[15%] bg-red-500" />
                                     </div>
-                                    <span className="text-xs text-muted-foreground">15%</span>
+                                    <span className="text-[10px] md:text-xs text-muted-foreground">15%</span>
                                 </div>
                             </div>
                         </CardContent>
