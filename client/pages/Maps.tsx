@@ -4,7 +4,8 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Activity, Wind, MapPin, AlertTriangle, RefreshCw, Truck, Box, Clock, CheckCircle, XCircle, Navigation } from 'lucide-react';
+import { Activity, Wind, MapPin, AlertTriangle, RefreshCw, Truck, Box, Clock, CheckCircle, XCircle, Navigation, Hospital, Store, X } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 import { Layout } from '@/components/Layout';
 import { io, Socket } from 'socket.io-client';
 
@@ -256,7 +257,8 @@ const Maps = () => {
         // Fetch routes for active jobs
         jobs.forEach(async (job) => {
             if (job.status === 'ASSIGNED' || job.status === 'EN_ROUTE') {
-                const vehicle = vehicles.find(v => v._id === job.vehicleId?._id);
+                const vId = typeof job.vehicleId === 'string' ? job.vehicleId : job.vehicleId?._id;
+                const vehicle = vehicles.find(v => v._id === vId);
                 const hospital = hospitals.find(h => h._id === job.hospitalId);
 
                 if (vehicle && hospital && !jobRoutes[job._id]) {
@@ -308,11 +310,11 @@ const Maps = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'critical': return 'text-red-500';
-            case 'warning': return 'text-orange-500';
-            case 'stable': return 'text-blue-500';
-            case 'good': return 'text-green-500';
-            default: return 'text-gray-500';
+            case 'critical': return 'bg-red-500';
+            case 'warning': return 'bg-orange-500';
+            case 'stable': return 'bg-blue-500';
+            case 'good': return 'bg-green-500';
+            default: return 'bg-gray-500';
         }
     };
 
@@ -320,9 +322,9 @@ const Maps = () => {
 
     return (
         <Layout authenticated={true}>
-            <div className="relative w-full h-[calc(100vh-80px)] md:h-screen flex">
+            <div className="relative w-full  h-[calc(100vh-80px)] md:h-screen flex">
                 {/* Map Area */}
-                <div className="flex-grow h-full relative">
+                <div className="flex-grow relative">
                     <Map
                         {...viewState}
                         onMove={(evt) => setViewState(evt.viewState)}
@@ -346,7 +348,9 @@ const Maps = () => {
                                     setPopupInfo(hospital);
                                 }}
                             >
-                                <MapPin className={`w-8 h-8 ${getStatusColor(hospital.status)} cursor-pointer hover:scale-110 transition-transform`} fill="currentColor" />
+                                <div className={`p-2 rounded-full ${getStatusColor(hospital.status)} shadow-lg border-2 border-white cursor-pointer hover:scale-110 transition-transform`}>
+                                    <Hospital className="w-5 h-5 text-white" />
+                                </div>
                             </Marker>
                         ))}
 
@@ -359,7 +363,9 @@ const Maps = () => {
                                 anchor="bottom"
                             >
                                 <div className="flex flex-col items-center">
-                                    <Box className="w-6 h-6 text-purple-500 fill-current" />
+                                    <div className="p-2 rounded-full bg-purple-500 shadow-lg border-2 border-white">
+                                        <Store className="w-5 h-5 text-white" />
+                                    </div>
                                     <span className="text-[10px] bg-black/50 text-white px-1 rounded mt-1">{vendor.name}</span>
                                 </div>
                             </Marker>
@@ -462,12 +468,85 @@ const Maps = () => {
                                 longitude={popupInfo.longitude}
                                 latitude={popupInfo.latitude}
                                 onClose={() => setPopupInfo(null)}
-                                className="text-black"
+                                className="z-50 custom-popup"
                             >
-                                <div className="p-2">
-                                    <h3 className="font-bold">{popupInfo.name}</h3>
-                                    <p>ICU: {popupInfo.icuOccupancy}%</p>
-                                </div>
+                                <style>{`
+                                    .custom-popup .mapboxgl-popup-content {
+                                        padding: 0 !important;
+                                        background: transparent !important;
+                                        box-shadow: none !important;
+                                    }
+                                    .custom-popup .mapboxgl-popup-close-button {
+                                        display: none !important;
+                                    }
+                                    .custom-popup .mapboxgl-popup-tip {
+                                        border-top-color: rgba(255, 255, 255, 0.95);
+                                    }
+                                    :global(.dark) .custom-popup .mapboxgl-popup-tip {
+                                        border-top-color: rgba(15, 23, 42, 0.95);
+                                    }
+                                `}</style>
+                                <Card className="w-80 border-0 shadow-2xl bg-white/95 backdrop-blur-md dark:bg-slate-900/95 animate-in fade-in zoom-in-95 duration-200">
+                                    <CardHeader className="p-4 pb-2 flex flex-row items-start justify-between space-y-0">
+                                        <div>
+                                            <CardTitle className="text-lg font-bold leading-tight pr-4">
+                                                {popupInfo.name}
+                                            </CardTitle>
+                                            <Badge
+                                                variant={popupInfo.status === 'critical' ? 'destructive' : 'secondary'}
+                                                className={`mt-2 ${popupInfo.status === 'good' ? 'bg-green-500 hover:bg-green-600' : ''}`}
+                                            >
+                                                {popupInfo.status?.toUpperCase() || 'UNKNOWN'}
+                                            </Badge>
+                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-6 w-6 -mt-1 -mr-2 text-muted-foreground hover:text-foreground rounded-full"
+                                            onClick={() => setPopupInfo(null)}
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </Button>
+                                    </CardHeader>
+                                    <CardContent className="p-4 pt-2 space-y-4">
+                                        <div className="space-y-1.5">
+                                            <div className="flex justify-between text-sm font-medium">
+                                                <span className="text-muted-foreground flex items-center gap-1">
+                                                    <Activity className="w-3 h-3" /> ICU Occupancy
+                                                </span>
+                                                <span className={
+                                                    popupInfo.icuOccupancy > 80 ? 'text-red-500' :
+                                                        popupInfo.icuOccupancy > 50 ? 'text-orange-500' : 'text-green-500'
+                                                }>
+                                                    {popupInfo.icuOccupancy}%
+                                                </span>
+                                            </div>
+                                            <Progress
+                                                value={popupInfo.icuOccupancy}
+                                                className={`h-2 ${popupInfo.icuOccupancy > 80 ? '[&>*]:bg-red-500' :
+                                                    popupInfo.icuOccupancy > 50 ? '[&>*]:bg-orange-500' : '[&>*]:bg-green-500'
+                                                    }`}
+                                            />
+                                        </div>
+
+                                        <div className="grid grid-cols-2 gap-2 text-xs">
+                                            <div className="bg-muted/50 p-2 rounded flex flex-col items-center justify-center text-center">
+                                                <Wind className="w-4 h-4 mb-1 text-blue-500" />
+                                                <span className="text-muted-foreground">Oxygen</span>
+                                                <span className="font-bold">Available</span>
+                                            </div>
+                                            <div className="bg-muted/50 p-2 rounded flex flex-col items-center justify-center text-center">
+                                                <Clock className="w-4 h-4 mb-1 text-orange-500" />
+                                                <span className="text-muted-foreground">Wait Time</span>
+                                                <span className="font-bold">15m</span>
+                                            </div>
+                                        </div>
+
+                                        <Button className="w-full h-8 text-xs" size="sm">
+                                            View Dashboard
+                                        </Button>
+                                    </CardContent>
+                                </Card>
                             </Popup>
                         )}
                     </Map>
@@ -477,7 +556,7 @@ const Maps = () => {
                 <div className="w-96 bg-background border-l border-border h-full overflow-y-auto p-4 hidden md:block">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-xl font-bold flex items-center gap-2">
-                            <Activity className="text-primary" /> Logistics
+                            <Truck className="text-primary" /> Logistics
                         </h2>
                         <Button size="sm" onClick={createJob} variant="destructive">
                             <AlertTriangle className="w-4 h-4 mr-2" />

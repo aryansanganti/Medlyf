@@ -15,10 +15,12 @@ const Vendor = require('./models/Vendor');
 
 // ROUTES
 const hospitalsRoute = require('./routes/hospitals');
+const reportsRoute = require('./routes/reports');
 
 // SERVICES
 const { assignJob } = require('./services/scheduler');
 const { startSimulation, startReturnSimulation } = require('./services/tracker');
+const { runOptimizationAgent } = require('./services/optimizationAgent');
 
 /* ============================================================
    INITIALIZE APP + SOCKET SERVER
@@ -26,12 +28,12 @@ const { startSimulation, startReturnSimulation } = require('./services/tracker')
 const app = express();
 app.use(express.json());
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "*"
+  origin: process.env.FRONTEND_URL || "*"
 }));
 
 const server = http.createServer(app);
 const io = new Server(server, {
-    cors: { origin: "*", methods: ["GET", "POST"] }
+  cors: { origin: "*", methods: ["GET", "POST"] }
 });
 
 /* ============================================================
@@ -51,15 +53,15 @@ const client = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
    MONGODB CONNECTION
 ============================================================ */
 mongoose.connect(MONGO_URI)
-    .then(() => console.log(" MongoDB Connected"))
-    .catch((err) => console.error(" DB Error:", err));
+  .then(() => console.log(" MongoDB Connected"))
+  .catch((err) => console.error(" DB Error:", err));
 
 /* ============================================================
    GLOBAL REQUEST LOGGER (Merged)
 ============================================================ */
 app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
-    next();
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+  next();
 });
 
 /* ============================================================
@@ -151,119 +153,171 @@ async function checkAndSendAlert() {
    ROUTES (MERGED)
 ============================================================ */
 app.use('/api/hospitals', hospitalsRoute);
+app.use('/api/reports', reportsRoute);
 
 // Default home route
 app.get("/", (req, res) => {
-    res.json({ status: "ok", message: "Unified MedLyf Server Running" });
+  res.json({ status: "ok", message: "Unified MedLyf Server Running" });
 });
 
 // Health check
 app.get("/api/health", (req, res) => {
-    res.json({ status: "ok", time: new Date().toISOString() });
+  res.json({ status: "ok", time: new Date().toISOString() });
+});
+
+/* ============================================================
+   OPTIMIZATION AGENT ROUTE
+============================================================ */
+/* ============================================================
+   OPTIMIZATION AGENT ROUTE
+============================================================ */
+const OptimizationPrediction = require('./models/OptimizationPrediction');
+const Prediction = require('./models/Prediction');
+
+// GET: Fetch the latest optimization plan from DB
+app.get('/api/optimization/plan', async (req, res) => {
+    try {
+        const latestPlan = await OptimizationPrediction.findOne().sort({ timestamp: -1 });
+        if (latestPlan) {
+            console.log("✅ Returning cached optimization plan");
+            return res.json(latestPlan);
+        }
+
+        // If no plan exists, generate one
+        console.log("🤖 No cached plan found. Generating new one...");
+        const plan = await runOptimizationAgent();
+        res.json(plan);
+    } catch (err) {
+        console.error("Agent Error:", err);
+        res.status(500).json({ error: "Agent failed to fetch plan" });
+    }
+});
+
+// POST: Force generate a new optimization plan
+app.post('/api/optimization/generate', async (req, res) => {
+    try {
+        console.log("🤖 Force generating new optimization plan...");
+        const plan = await runOptimizationAgent();
+        res.json(plan);
+    } catch (err) {
+        console.error("Agent Error:", err);
+        res.status(500).json({ error: "Agent failed to generate plan" });
+    }
+});
+
+// GET: Fetch all predictions
+app.get('/api/predictions', async (req, res) => {
+    try {
+        const predictions = await Prediction.find().sort({ predicted_date: 1 });
+        res.json(predictions);
+    } catch (err) {
+        console.error("Error fetching predictions:", err);
+        res.status(500).json({ error: "Failed to fetch predictions" });
+    }
 });
 
 /* ============================================================
    PATIENT ROUTES
 ============================================================ */
 app.get('/api/patients', async (req, res, next) => {
-    try {
-        const patients = await Patient.find().sort({ timeOfAdmit: -1 });
-        const alertStatus = await checkAndSendAlert();
-        res.json({ patients, alertStatus });
-    } catch (err) {
-        next(err);
-    }
+  try {
+    const patients = await Patient.find().sort({ timeOfAdmit: -1 });
+    const alertStatus = await checkAndSendAlert();
+    res.json({ patients, alertStatus });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.post('/api/add-patient', async (req, res, next) => {
-    try {
-        const newPatientData = { ...req.body };
-        if (!newPatientData.timeOfAdmit) {
-            newPatientData.timeOfAdmit = new Date();
-        }
-        const newPatient = new Patient(newPatientData);
-        await newPatient.save();
-
-        const alertStatus = await checkAndSendAlert();
-
-        res.status(201).json({
-            message: "Patient added successfully",
-            patient: newPatient,
-            alertStatus
-        });
-    } catch (err) {
-        next(err);
+  try {
+    const newPatientData = { ...req.body };
+    if (!newPatientData.timeOfAdmit) {
+      newPatientData.timeOfAdmit = new Date();
     }
+    const newPatient = new Patient(newPatientData);
+    await newPatient.save();
+
+    const alertStatus = await checkAndSendAlert();
+
+    res.status(201).json({
+      message: "Patient added successfully",
+      patient: newPatient,
+      alertStatus
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 /* ============================================================
    JOB SYSTEM ROUTES
 ============================================================ */
 app.post('/api/jobs', async (req, res) => {
-    try {
-        const { type, priority, hospitalId } = req.body;
-        const job = new Job({ type, priority, hospitalId });
-        await job.save();
+  try {
+    const { type, priority, hospitalId } = req.body;
+    const job = new Job({ type, priority, hospitalId });
+    await job.save();
 
-        const assignment = await assignJob(job._id);
+    const assignment = await assignJob(job._id);
 
-        if (assignment) {
-            io.emit('job_update', assignment.job);
-        }
-
-        res.status(201).json(job);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    if (assignment) {
+      io.emit('job_update', assignment.job);
     }
+
+    res.status(201).json(job);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.get('/api/jobs', async (req, res) => {
-    try {
-        const jobs = await Job.find().populate('vehicleId').sort({ scheduledAt: -1 });
-        res.json(jobs);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+  try {
+    const jobs = await Job.find().populate('vehicleId').sort({ scheduledAt: -1 });
+    res.json(jobs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 /* ============================================================
    VEHICLE / VENDOR ROUTES
 ============================================================ */
 app.get('/api/vehicles', async (req, res) => {
-    try {
-        const vehicles = await Vehicle.find().populate('vendorId');
-        res.json(vehicles);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+  try {
+    const vehicles = await Vehicle.find().populate('vendorId');
+    res.json(vehicles);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 app.get('/api/vendors', async (req, res) => {
-    try {
-        const vendors = await Vendor.find();
-        res.json(vendors);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+  try {
+    const vendors = await Vendor.find();
+    res.json(vendors);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 /* ============================================================
    SOCKET.IO HANDLERS (UNCHANGED)
 ============================================================ */
 io.on('connection', (socket) => {
-    console.log("Client connected:", socket.id);
+  console.log("Client connected:", socket.id);
 
-    socket.on("start_delivery", ({ jobId, routePoints }) => {
-        startSimulation(io, jobId, routePoints);
-    });
+  socket.on("start_delivery", ({ jobId, routePoints }) => {
+    startSimulation(io, jobId, routePoints);
+  });
 
-    socket.on("return_to_base", ({ vehicleId, routePoints }) => {
-        startReturnSimulation(io, vehicleId, routePoints);
-    });
+  socket.on("return_to_base", ({ vehicleId, routePoints }) => {
+    startReturnSimulation(io, vehicleId, routePoints);
+  });
 
-    socket.on("disconnect", () => {
-        console.log("Client disconnected:", socket.id);
-    });
+  socket.on("disconnect", () => {
+    console.log("Client disconnected:", socket.id);
+  });
 });
 
 /* ============================================================
@@ -277,7 +331,7 @@ app.use((err, req, res, next) => {
 /* ============================================================
    START SERVER
 ============================================================ */
-const PORT = process.env.PORT || 5001;
-server.listen(5001, () =>
+const PORT = 5001;
+server.listen(PORT, () =>
   console.log(`🚀 Unified Server running at http://localhost:${PORT}`)
 );
