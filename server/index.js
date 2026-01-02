@@ -176,44 +176,44 @@ const Prediction = require('./models/Prediction');
 
 // GET: Fetch the latest optimization plan from DB
 app.get('/api/optimization/plan', async (req, res) => {
-    try {
-        const latestPlan = await OptimizationPrediction.findOne().sort({ timestamp: -1 });
-        if (latestPlan) {
-            console.log("✅ Returning cached optimization plan");
-            return res.json(latestPlan);
-        }
-
-        // If no plan exists, generate one
-        console.log("🤖 No cached plan found. Generating new one...");
-        const plan = await runOptimizationAgent();
-        res.json(plan);
-    } catch (err) {
-        console.error("Agent Error:", err);
-        res.status(500).json({ error: "Agent failed to fetch plan" });
+  try {
+    const latestPlan = await OptimizationPrediction.findOne().sort({ timestamp: -1 });
+    if (latestPlan) {
+      console.log("✅ Returning cached optimization plan");
+      return res.json(latestPlan);
     }
+
+    // If no plan exists, generate one
+    console.log("🤖 No cached plan found. Generating new one...");
+    const plan = await runOptimizationAgent();
+    res.json(plan);
+  } catch (err) {
+    console.error("Agent Error:", err);
+    res.status(500).json({ error: "Agent failed to fetch plan" });
+  }
 });
 
 // POST: Force generate a new optimization plan
 app.post('/api/optimization/generate', async (req, res) => {
-    try {
-        console.log("🤖 Force generating new optimization plan...");
-        const plan = await runOptimizationAgent();
-        res.json(plan);
-    } catch (err) {
-        console.error("Agent Error:", err);
-        res.status(500).json({ error: "Agent failed to generate plan" });
-    }
+  try {
+    console.log("🤖 Force generating new optimization plan...");
+    const plan = await runOptimizationAgent();
+    res.json(plan);
+  } catch (err) {
+    console.error("Agent Error:", err);
+    res.status(500).json({ error: "Agent failed to generate plan" });
+  }
 });
 
 // GET: Fetch all predictions
 app.get('/api/predictions', async (req, res) => {
-    try {
-        const predictions = await Prediction.find().sort({ predicted_date: 1 });
-        res.json(predictions);
-    } catch (err) {
-        console.error("Error fetching predictions:", err);
-        res.status(500).json({ error: "Failed to fetch predictions" });
-    }
+  try {
+    const predictions = await Prediction.find().sort({ predicted_date: 1 });
+    res.json(predictions);
+  } catch (err) {
+    console.error("Error fetching predictions:", err);
+    res.status(500).json({ error: "Failed to fetch predictions" });
+  }
 });
 
 /* ============================================================
@@ -331,7 +331,18 @@ app.use((err, req, res, next) => {
 /* ============================================================
    START SERVER
 ============================================================ */
-const PORT = 5001;
-server.listen(PORT, () =>
-  console.log(`🚀 Unified Server running at http://localhost:${PORT}`)
-);
+/* ============================================================
+   START SERVER
+============================================================ */
+const PORT = process.env.PORT || 5001;
+
+// Only run the server if this file is run directly (not imported as a module)
+// This is critical for Vercel Serverless Functions
+if (require.main === module) {
+  server.listen(PORT, () =>
+    console.log(`🚀 Unified Server running at http://localhost:${PORT}`)
+  );
+}
+
+// Export the app for Vercel
+module.exports = app;
