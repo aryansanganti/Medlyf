@@ -17,7 +17,7 @@ function DatabaseAlert() {
     setError(null);
     try {
       // The /api/patients route now returns alertStatus AND oxygenStatus
-      const response = await fetch(`${API_BASE_URL}/patients`);
+      const response = await fetch(`${API_BASE_URL}/api/patients`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }

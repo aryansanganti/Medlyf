@@ -129,10 +129,10 @@ const Maps = () => {
         setIsLoading(true);
         try {
             const [hRes, vRes, jRes, venRes] = await Promise.all([
-                fetch(`${API_BASE_URL}/hospitals`),
-                fetch(`${API_BASE_URL}/vehicles`),
-                fetch(`${API_BASE_URL}/jobs`),
-                fetch(`${API_BASE_URL}/vendors`)
+                fetch(`${API_BASE_URL}/api/hospitals`),
+                fetch(`${API_BASE_URL}/api/vehicles`),
+                fetch(`${API_BASE_URL}/api/jobs`),
+                fetch(`${API_BASE_URL}/api/vendors`)
             ]);
 
             setHospitals(await hRes.json());
@@ -192,7 +192,7 @@ const Maps = () => {
             if (updatedJob.status === 'DELIVERED' && updatedJob.vehicleId) {
                 try {
                     // Re-fetch vehicles to get updated status/vendorId
-                    const vRes = await fetch(`${API_BASE_URL}/vehicles`);
+                    const vRes = await fetch(`${API_BASE_URL}/api/vehicles`);
                     const freshVehicles: Vehicle[] = await vRes.json();
                     setVehicles(freshVehicles);
 
@@ -236,7 +236,7 @@ const Maps = () => {
             }
 
             // Also refresh vehicles to get status updates
-            fetch(`${API_BASE_URL}/vehicles`)
+            fetch(`${API_BASE_URL}/api/vehicles`)
                 .then(res => res.json())
                 .then(data => setVehicles(data));
         });
@@ -286,7 +286,7 @@ const Maps = () => {
     const createJob = async () => {
         try {
             // Create job in DB
-            const res = await fetch(`${API_BASE_URL}/jobs`, {
+            const res = await fetch(`${API_BASE_URL}/api/jobs`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
