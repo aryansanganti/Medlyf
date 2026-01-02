@@ -6,7 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import Reports from "./pages/Reports";
 import Maps from "./pages/Maps";
 import NotFound from "./pages/NotFound";
-import DataBaseAlert from "./pages/DataBaseAlert";
+import DataBaseAlert from "./pages/DatabaseAlert";
 import OptimizationPanel from "./pages/Optimization";
 
 export const App = () => (
