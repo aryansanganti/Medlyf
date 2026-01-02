@@ -3,7 +3,7 @@ import moment from 'moment';
 import './DatabaseAlert.css'; // Assuming existing CSS for basic styling
 
 // Assuming your server is running on this port
-const API_BASE_URL = 'http://localhost:5001/api';
+import { API_BASE_URL } from "@/config";
 
 function DatabaseAlert() {
   const [patients, setPatients] = useState([]);

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { API_BASE_URL } from "@/config";
 import Map, { Source, Layer, Marker, Popup, NavigationControl, FullscreenControl, ScaleControl } from 'react-map-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -128,10 +129,10 @@ const Maps = () => {
         setIsLoading(true);
         try {
             const [hRes, vRes, jRes, venRes] = await Promise.all([
-                fetch('http://localhost:5001/api/hospitals'),
-                fetch('http://localhost:5001/api/vehicles'),
-                fetch('http://localhost:5001/api/jobs'),
-                fetch('http://localhost:5001/api/vendors')
+                fetch(`${API_BASE_URL}/hospitals`),
+                fetch(`${API_BASE_URL}/vehicles`),
+                fetch(`${API_BASE_URL}/jobs`),
+                fetch(`${API_BASE_URL}/vendors`)
             ]);
 
             setHospitals(await hRes.json());
@@ -149,7 +150,11 @@ const Maps = () => {
         fetchData();
 
         // Socket connection
-        socketRef.current = io('http://localhost:5001');
+        if (!socketRef.current) {
+            socketRef.current = io(API_BASE_URL.replace('/api', ''), {
+                transports: ['websocket'],
+            });
+        }
 
         socketRef.current.on('connect', () => {
             console.log('Connected to WebSocket');
@@ -185,23 +190,23 @@ const Maps = () => {
 
             // Return to base logic
             if (updatedJob.status === 'DELIVERED' && updatedJob.vehicleId) {
-                // We need to find the vehicle and its vendor
-                // Since state might be stale, we fetch fresh vehicle data or use what we have if we trust it
-                // Let's fetch the vehicle to get its vendorId
                 try {
-                    const vRes = await fetch('http://localhost:5001/api/vehicles');
+                    // Re-fetch vehicles to get updated status/vendorId
+                    const vRes = await fetch(`${API_BASE_URL}/vehicles`);
                     const freshVehicles: Vehicle[] = await vRes.json();
+                    setVehicles(freshVehicles);
+
                     const vehicle = freshVehicles.find(v => v._id === (updatedJob.vehicleId?._id || updatedJob.vehicleId));
 
                     if (vehicle && vehicle.vendorId) {
                         const vendorId = typeof vehicle.vendorId === 'string' ? vehicle.vendorId : vehicle.vendorId._id;
-                        // We need vendor location. We can find it in vendors state if available, or fetch.
-                        // Accessing state inside socket callback is tricky due to closure.
-                        // Let's fetch vendors too or assume we have them. 
-                        // Better: fetch vendors or rely on the populated vendorId if backend populates it.
-                        // Our backend populates vendorId in GET /api/vehicles!
+                        // Use vendorId to find vendor location
+                        // If vendor info is populated in vehicle, use it, otherwise find in vendors list
 
-                        const vendor = typeof vehicle.vendorId === 'object' ? vehicle.vendorId : null;
+                        // For simplicity, let's look up in existing vendors state or assume vehicle.vendorId has location if populated
+                        // But since we just fetched vehicles, let's rely on that if populated.
+
+                        const vendor = typeof vehicle.vendorId === 'object' ? vehicle.vendorId : vendors.find(v => v._id === vendorId);
 
                         if (vendor) {
                             // Calculate return route
@@ -212,7 +217,7 @@ const Maps = () => {
                             if (data.routes && data.routes[0]) {
                                 const routeGeometry = data.routes[0].geometry;
 
-                                // Visualize return route (optional, maybe distinct color)
+                                // Visualize return route
                                 setJobRoutes(prev => ({
                                     ...prev,
                                     [`return-${vehicle._id}`]: routeGeometry
@@ -230,20 +235,8 @@ const Maps = () => {
                 }
             }
 
-            // Fetch route if job has vehicle and hospital
-            if (updatedJob.vehicleId && updatedJob.hospitalId && updatedJob.status !== 'DELIVERED') {
-                const hospital = hospitals.find(h => h._id === updatedJob.hospitalId);
-                // We need the vehicle's CURRENT location, which might be in the updatedJob or we find it in vehicles state
-                // Ideally we use the vehicle's location from the job update if populated, or fetch it.
-                // For now, let's use the vehicle's location from the vehicle list (which is updated via socket)
-                // But inside this callback 'vehicles' state is stale. 
-                // Let's rely on the vehicle object inside the job if it has location, or just trigger a fetch.
-
-                // Actually, let's just trigger a route update effect.
-            }
-
             // Also refresh vehicles to get status updates
-            fetch('http://localhost:5001/api/vehicles')
+            fetch(`${API_BASE_URL}/vehicles`)
                 .then(res => res.json())
                 .then(data => setVehicles(data));
         });
@@ -292,7 +285,8 @@ const Maps = () => {
 
     const createJob = async () => {
         try {
-            await fetch('http://localhost:5001/api/jobs', {
+            // Create job in DB
+            const res = await fetch(`${API_BASE_URL}/jobs`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

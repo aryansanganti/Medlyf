@@ -37,6 +37,7 @@ import {
   YAxis,
 } from "recharts";
 import OptimizationPanel from "./Optimization";
+import { API_BASE_URL } from "@/config";
 
 // --- WEATHER API CONFIGURATION ---
 const WEATHERAPI_KEY = "b81378cf6cb84db5b41230215252811";
@@ -46,8 +47,8 @@ const LONGITUDE = 72.8321;
 const WEATHER_API_URL = `https://api.weatherapi.com/v1/forecast.json?key=${WEATHERAPI_KEY}&q=${LATITUDE},${LONGITUDE}&days=8&aqi=yes&alerts=no`;
 
 
-const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-const apiUrl = (isLocal ? "http://localhost:5001" : (import.meta.env.VITE_API_URL || "http://localhost:5001")).replace(/\/$/, "");
+
+const apiUrl = API_BASE_URL;
 interface Hospital {
   _id: string;
   name: string;

@@ -22,7 +22,7 @@ import { jsPDF } from 'jspdf';
 // ------------------------------
 
 // Base URL for your backend server
-const API_BASE_URL = "http://localhost:5001";
+import { API_BASE_URL } from "@/config";
 
 interface ReportData {
   timestamp: string;

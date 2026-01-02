@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sparkles, Truck, Calendar, ArrowRight, RefreshCw, Loader2 } from "lucide-react";
+import { API_BASE_URL } from "@/config";
 
 interface OptimizationPlan {
     recommendedActions: {
@@ -25,8 +26,8 @@ export default function OptimizationPanel() {
     const [loading, setLoading] = useState(true);
     const [regenerating, setRegenerating] = useState(false);
 
-    const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    const apiUrl = (isLocal ? "http://localhost:5001" : (import.meta.env.VITE_API_URL || "http://localhost:5001")).replace(/\/$/, "");
+
+    const apiUrl = API_BASE_URL;
 
     const fetchPlan = async () => {
         try {
