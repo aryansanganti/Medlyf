@@ -50,11 +50,51 @@ const RECIPIENT_PHONE_NUMBER = process.env.RECIPIENT_PHONE_NUMBER;
 const client = twilio(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN);
 
 /* ============================================================
-   MONGODB CONNECTION
+   MONGODB CONNECTION (Serverless Optimized)
 ============================================================ */
-mongoose.connect(MONGO_URI)
-  .then(() => console.log(" MongoDB Connected"))
-  .catch((err) => console.error(" DB Error:", err));
+let cached = global.mongoose;
+
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
+}
+
+async function connectDB() {
+  if (cached.conn) {
+    return cached.conn;
+  }
+
+  if (!cached.promise) {
+    const opts = {
+      bufferCommands: false,
+    };
+
+    cached.promise = mongoose.connect(MONGO_URI, opts).then((mongoose) => {
+      console.log("✅ MongoDB Connected (New Connection)");
+      return mongoose;
+    });
+  }
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (e) {
+    cached.promise = null;
+    console.error("❌ DB Connection Error:", e);
+    throw e;
+  }
+
+  return cached.conn;
+}
+
+// Middleware to ensure DB is connected before handling requests
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    console.error("DB Connection Middleware Error:", error);
+    res.status(500).json({ error: "Database Connection Failed" });
+  }
+});
 
 /* ============================================================
    GLOBAL REQUEST LOGGER (Merged)
